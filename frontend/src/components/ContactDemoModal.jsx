@@ -194,7 +194,9 @@ function ContactDemoModal({ reason, onClose }) {
               </div>
 
               <a
-                href={`mailto:${DEMO_CONTACT_EMAIL}?subject=${encodeURIComponent('BI QA Pro - Full Access / Demo Inquiry')}`}
+                href="https://www.vtabsquare.com/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-500/25 hover:from-emerald-500 hover:to-teal-500 transition-all"
               >
                 <span>Contact Sales</span>
