@@ -147,9 +147,10 @@ def create_app():
 
     def _local_desktop_version_info():
         import json
+        from backend.version import __version__
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         meta_path = os.path.join(root, "dist", "desktop_version.json")
-        info = {"version": "2.0.0", "release_notes": "", "updated_at": None, "file_size_mb": None}
+        info = {"version": __version__, "release_notes": "", "updated_at": None, "file_size_mb": None}
         if os.path.isfile(meta_path):
             try:
                 with open(meta_path, "r", encoding="utf-8") as f:
