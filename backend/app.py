@@ -92,6 +92,15 @@ def create_app():
     # Generate tables if they do not exist
     Base.metadata.create_all(bind=engine)
 
+    # Allow web-only demo user_id (11111111-...) to insert jobs in shared Postgres
+    if not Config.DESKTOP_MODE and "postgresql" in Config.DATABASE_URL:
+        try:
+            from sqlalchemy import text
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_user_id_fkey"))
+        except Exception as fk_ex:
+            print(f"Notice: could not drop jobs_user_id_fkey: {fk_ex}")
+
     if not Config.DESKTOP_MODE:
         # A restarted or redeployed container can never finish the jobs it was running.
         recover_stale_jobs(db_session_factory)
