@@ -47,8 +47,8 @@ export default function DesktopUpdateBanner() {
           <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
           <span className="truncate">
             {isDesktop
-              ? `New Desktop Heavy update available: v${release.version} (current: v${release.current_version})`
-              : `Desktop Heavy v${release.version} is available for large PBIX files (25 MB - 200+ MB).`}
+              ? `New version v${release.version} is released (current: v${release.current_version}). Would you like to update now?`
+              : `New Desktop Heavy v${release.version} is released! Would you like to download it?`}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
