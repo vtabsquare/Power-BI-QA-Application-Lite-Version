@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LockKeyhole, Mail, Sparkles } from 'lucide-react';
 import { DEMO_EMAIL, useAuth } from '../contexts/AuthContext';
@@ -10,16 +10,24 @@ export default function DemoLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { user, notice, signInAsDemo } = useAuth();
+  const { user, notice, signInAsDemo, signOut } = useAuth();
   const edition = useEdition();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const isDemoUser = Boolean(user?.email && user.email.toLowerCase() === DEMO_EMAIL);
+
+  useEffect(() => {
+    if (user && !isDemoUser) {
+      signOut().catch(() => {});
+    }
+  }, [user, isDemoUser, signOut]);
 
   if (edition.isDesktop) {
     return <Navigate to="/login" replace />;
   }
 
-  if (user) {
+  if (isDemoUser) {
     return <Navigate to="/" replace />;
   }
 

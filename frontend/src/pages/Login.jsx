@@ -40,10 +40,17 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { user, notice } = useAuth();
+  const { user, notice, signOut } = useAuth();
   const edition = useEdition();
   const navigate = useNavigate();
   const location = useLocation();
+  const isDemoUser = Boolean(user?.email && user.email.toLowerCase() === 'vtabpublicuser@gmail.com');
+
+  useEffect(() => {
+    if (isDemoUser) {
+      signOut().catch(() => {});
+    }
+  }, [isDemoUser, signOut]);
 
   useEffect(() => {
     // If arriving with OAuth code or error, redirect directly to ServiceTest
@@ -59,7 +66,7 @@ export default function Login() {
     return <Navigate to="/demo" replace />;
   }
 
-  if (user) return <Navigate to="/" replace />;
+  if (user && !isDemoUser) return <Navigate to="/" replace />;
 
   const submit = async (event) => {
     event.preventDefault();
