@@ -214,10 +214,14 @@ def create_app():
             "current_version": __version__,
             "update_available": False,
         }
+        headers = {"Accept": "application/vnd.github+json"}
+        gh_token = os.getenv("GITHUB_TOKEN", "").strip()
+        if gh_token:
+            headers["Authorization"] = f"Bearer {gh_token}"
         try:
             r = req_lib.get(
                 f"https://api.github.com/repos/{repo}/releases/latest",
-                headers={"Accept": "application/vnd.github+json"},
+                headers=headers,
                 timeout=5,
             )
             if r.status_code == 200:
@@ -231,17 +235,37 @@ def create_app():
                 result["release_url"] = rel.get("html_url") or result["release_url"]
                 if exe_asset and exe_asset.get("browser_download_url"):
                     result["download_url"] = exe_asset["browser_download_url"]
-                if ver and ver != __version__:
-                    try:
-                        cur_t = tuple(int(x) for x in __version__.split(".")[:3])
-                        new_t = tuple(int(x) for x in ver.split(".")[:3])
-                        result["update_available"] = new_t > cur_t
-                    except ValueError:
-                        result["update_available"] = ver != __version__
         except Exception:
             pass
-        _release_cache["ts"] = now
-        _release_cache["data"] = result
+
+        # Fallback: follow github.com/<repo>/releases/latest redirect if API was rate-limited
+        if not result["version"]:
+            try:
+                web_r = req_lib.head(f"https://github.com/{repo}/releases/latest", allow_redirects=True, timeout=5)
+                if "/releases/tag/" in web_r.url:
+                    tag = web_r.url.rsplit("/releases/tag/", 1)[-1].split("?")[0].strip()
+                    result["tag"] = tag
+                    result["version"] = tag.lstrip("vV")
+                    result["release_url"] = web_r.url
+            except Exception:
+                pass
+
+        # Final fallback to bundled version so Web Lite always shows the banner
+        if not result["version"] and not Config.DESKTOP_MODE:
+            result["tag"] = f"v{__version__}"
+            result["version"] = __version__
+
+        if result["version"] and result["version"] != __version__:
+            try:
+                cur_t = tuple(int(x) for x in __version__.split(".")[:3])
+                new_t = tuple(int(x) for x in result["version"].split(".")[:3])
+                result["update_available"] = new_t > cur_t
+            except ValueError:
+                result["update_available"] = result["version"] != __version__
+
+        if result["version"]:
+            _release_cache["ts"] = now
+            _release_cache["data"] = result
         return jsonify(result)
 
     @app.route('/api/desktop/download', methods=['GET'])
