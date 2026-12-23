@@ -15,8 +15,8 @@ export default function DesktopUpdateBanner() {
     axios.get('/api/desktop/latest-release', { timeout: 8000 })
       .then(({ data }) => {
         if (!active || !data?.version) return;
-        const key = `pbi_qa_dismissed_rel_${data.version}`;
-        if (sessionStorage.getItem(key) === '1') return;
+        const downloadedKey = `pbi_qa_downloaded_rel_${data.version}`;
+        if (localStorage.getItem(downloadedKey) === '1') return;
         if (isDesktop && !data.update_available) return;
         setRelease(data);
       })
@@ -27,7 +27,6 @@ export default function DesktopUpdateBanner() {
   if (!release || dismissed) return null;
 
   const dismiss = () => {
-    sessionStorage.setItem(`pbi_qa_dismissed_rel_${release.version}`, '1');
     setDismissed(true);
   };
 
@@ -36,6 +35,8 @@ export default function DesktopUpdateBanner() {
       openContactDemo('Desktop app download is locked in the Demo version. Contact our sales team for full access.');
       return;
     }
+    localStorage.setItem(`pbi_qa_downloaded_rel_${release.version}`, '1');
+    setDismissed(true);
     const url = release.download_url || release.release_url;
     if (url) openExternal(url);
   };
