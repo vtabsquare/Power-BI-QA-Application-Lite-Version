@@ -1,3 +1,14 @@
+FROM node:20-slim AS frontend-builder
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+RUN npm run build
+
 FROM python:3.11-slim-bookworm
 
 # Prevent Python from writing .pyc files and enable unbuffered logging
@@ -23,6 +34,7 @@ RUN playwright install --with-deps chromium
 
 # Copy application files
 COPY . .
+COPY --from=frontend-builder /frontend/dist /app/frontend/dist
 
 # Setup directories for persistent data storage
 RUN mkdir -p backend/storage/uploads backend/storage/reports/screenshots
