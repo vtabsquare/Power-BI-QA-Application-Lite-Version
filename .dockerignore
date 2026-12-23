@@ -1,0 +1,17 @@
+# Never copy secrets, local data or desktop builds into the cloud image
+**/.env
+**/*.db
+**/__pycache__
+**/node_modules
+.git
+.venv
+.local
+build
+dist
+docs
+frontend
+packaging
+scripts
+test_samples
+backend/storage
+backend/build_config.json

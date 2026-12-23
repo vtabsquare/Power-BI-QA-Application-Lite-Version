@@ -1,0 +1,64 @@
+services:
+  # Backend Web Service (Docker Runtime)
+  - type: web
+    name: pbi-qa-backend
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: Dockerfile
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      # Web Lite edition
+      - key: PBI_QA_DESKTOP
+        value: "false"
+      - key: WEB_MAX_UPLOAD_MB
+        value: "25"
+      - key: QA_MAX_WORKERS
+        value: "1"
+      - key: SUPABASE_SYNC_ENABLED
+        value: "true" # Ignored while DATABASE_URL is Postgres (the web app then uses the shared tables directly)
+      - key: AUTH_REQUIRED
+        value: "true" # Never run without sign-in if the Supabase values are missing
+      - key: ADMIN_EMAILS
+        sync: false # Comma-separated; everyone else only sees their own jobs and files
+      - key: DESKTOP_DOWNLOAD_URL
+        sync: false # e.g. https://github.com/<owner>/<repo>/releases/latest/download/PBI-QA-Suite.zip
+      - key: WEB_APP_URL
+        sync: false # Public URL of the pbi-qa-frontend site
+      - key: MOCK_SERVICE
+        value: "true" # Set to "false" once Entra ID credentials are added
+      - key: CLIENT_ID
+        sync: false # Set in Render Dashboard
+      - key: CLIENT_SECRET
+        sync: false # Set in Render Dashboard
+      - key: TENANT_ID
+        sync: false # Set in Render Dashboard
+      - key: DATABASE_URL
+        sync: false # Supabase Session Pooler URI
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+
+  # Frontend Static Site
+  - type: web
+    name: pbi-qa-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+    routes:
+      # Proxy api routes to the backend
+      - type: rewrite
+        source: /api/*
+        destination: https://pbi-qa-backend.onrender.com/api/*
+      # Fallback for client side router
+      - type: rewrite
+        source: /*
+        destination: /index.html

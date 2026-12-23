@@ -1,0 +1,16 @@
+# Windows desktop build (python desktop.py / PyInstaller). No Postgres driver or gunicorn:
+# the desktop app uses local SQLite and syncs through Supabase PostgREST.
+Flask
+Flask-CORS
+SQLAlchemy
+requests
+msal
+playwright
+reportlab
+pandas
+openpyxl
+python-dotenv
+pbixray
+Pillow
+numpy
+pywebview>=5.0

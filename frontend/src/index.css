@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-slate-50 text-slate-900;
+  }
+}
+
+@layer components {
+  /* Soft indigo/sky glow with a gentle lift on hover. Use on cards and panels. */
+  .premium-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300;
+  }
+  .premium-card:hover {
+    @apply -translate-y-0.5 border-emerald-300;
+    box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.22), 0 4px 14px -8px rgba(13, 148, 136, 0.18);
+  }
+
+  /* Subtle animated emerald/teal ring for primary dropzones and active cards. */
+  .glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(120deg, rgba(16, 185, 129, 0.4), rgba(20, 184, 166, 0.32), rgba(45, 212, 191, 0.35), rgba(16, 185, 129, 0.4));
+    background-size: 300% 300%;
+    animation: glow-border-shift 10s ease infinite;
+    filter: blur(4px);
+    opacity: 0.25;
+    transition: opacity 300ms ease;
+  }
+  .glow-border:hover::before,
+  .glow-border.is-active::before {
+    opacity: 0.55;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors;
+  }
+  .nav-link-idle {
+    @apply text-slate-300 hover:bg-white/10 hover:text-white;
+  }
+  .nav-link-active {
+    @apply bg-gradient-to-r from-[#10b981] via-[#0d9488] to-[#062238] text-white shadow-md shadow-teal-950/40;
+  }
+}
+
+@keyframes glow-border-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-border::before { animation: none; }
+  .premium-card, .premium-card:hover { transition: none; transform: none; }
+}
+
+/* Keep green gradient buttons normal and clean on hover/active */
+[class*="hover:from-"]:hover,
+[class*="hover:to-"]:hover,
+[class*="hover:from-"]:active,
+[class*="hover:to-"]:active {
+  filter: none;
+  opacity: 0.92;
+}

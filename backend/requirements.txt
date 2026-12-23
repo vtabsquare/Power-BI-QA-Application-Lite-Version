@@ -1,0 +1,15 @@
+Flask
+Flask-CORS
+SQLAlchemy
+psycopg[binary]
+requests
+msal
+playwright
+reportlab
+pandas
+openpyxl
+python-dotenv
+gunicorn
+pbixray
+Pillow
+numpy
