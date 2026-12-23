@@ -21,7 +21,12 @@ export default function DesktopUpdateBanner() {
         setRelease(data);
       })
       .catch(() => {});
-    return () => { active = false; };
+    const onDownloaded = () => setDismissed(true);
+    window.addEventListener('pbi-qa-desktop-downloaded', onDownloaded);
+    return () => {
+      active = false;
+      window.removeEventListener('pbi-qa-desktop-downloaded', onDownloaded);
+    };
   }, [isDesktop]);
 
   if (!release || dismissed) return null;

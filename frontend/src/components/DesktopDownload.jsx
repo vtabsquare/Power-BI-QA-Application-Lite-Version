@@ -49,7 +49,13 @@ export default function DesktopDownloadButton({ className, children }) {
         target={isLocalRoute ? undefined : '_blank'}
         rel={isLocalRoute ? undefined : 'noopener noreferrer'}
         className={className}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (desktopVersion) {
+            localStorage.setItem(`pbi_qa_downloaded_rel_${desktopVersion}`, '1');
+            window.dispatchEvent(new Event('pbi-qa-desktop-downloaded'));
+          }
+        }}
       >
         {content}
       </a>
