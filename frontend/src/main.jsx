@@ -15,9 +15,7 @@ rememberDesktopLaunch();
 // 2. Production Render deployment fallback (connect direct to pbi-qa-backend)
 // 3. Local relative path (proxied by Vite)
 // 0. Desktop app / local server: the API is always the same origin (never a cloud backend).
-const apiUrl = isLoopbackHost
-  ? ''
-  : (import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.hostname.includes('onrender.com') ? 'https://pbi-qa-backend.onrender.com' : ''));
+const apiUrl = isLoopbackHost ? '' : (import.meta.env.VITE_API_URL || '');
 if (apiUrl) {
   axios.defaults.baseURL = apiUrl;
 }
