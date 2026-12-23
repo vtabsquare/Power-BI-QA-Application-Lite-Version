@@ -22,6 +22,8 @@ $Parent = Split-Path -Parent $Root
 
 if (-not $ExePath) {
     $candidates = @(
+        (Join-Path $Root "dist\BI-QA-Pro.exe"),
+        (Join-Path $Parent "PowerBI-QATesting-Application\dist\BI-QA-Pro.exe"),
         (Join-Path $Root "dist\PBI-QA-Suite.exe"),
         (Join-Path $Parent "PowerBI-QATesting-Application\dist\PBI-QA-Suite.exe")
     )
