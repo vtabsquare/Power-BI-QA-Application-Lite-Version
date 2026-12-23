@@ -186,6 +186,54 @@ def create_app():
 
     _desktop_zip_lock = threading.Lock()
 
+    _release_cache = {"ts": 0.0, "data": None}
+
+    @app.route('/api/desktop/latest-release', methods=['GET'])
+    def latest_desktop_release():
+        import requests as req_lib
+        from backend.version import __version__
+        now = time.time()
+        if _release_cache["data"] and (now - _release_cache["ts"] < 300):
+            return jsonify(_release_cache["data"])
+        repo = os.getenv("DESKTOP_GITHUB_REPO", "vtabsquare/Power-QA-Application-Heavy-Version")
+        result = {
+            "version": None,
+            "tag": None,
+            "release_url": f"https://github.com/{repo}/releases/latest",
+            "download_url": Config.DESKTOP_DOWNLOAD_URL or None,
+            "current_version": __version__,
+            "update_available": False,
+        }
+        try:
+            r = req_lib.get(
+                f"https://api.github.com/repos/{repo}/releases/latest",
+                headers={"Accept": "application/vnd.github+json"},
+                timeout=5,
+            )
+            if r.status_code == 200:
+                rel = r.json()
+                tag = str(rel.get("tag_name") or "").strip()
+                ver = tag.lstrip("vV")
+                assets = rel.get("assets") or []
+                exe_asset = next((a for a in assets if str(a.get("name", "")).lower().endswith(".exe")), None)
+                result["tag"] = tag
+                result["version"] = ver
+                result["release_url"] = rel.get("html_url") or result["release_url"]
+                if exe_asset and exe_asset.get("browser_download_url"):
+                    result["download_url"] = exe_asset["browser_download_url"]
+                if ver and ver != __version__:
+                    try:
+                        cur_t = tuple(int(x) for x in __version__.split(".")[:3])
+                        new_t = tuple(int(x) for x in ver.split(".")[:3])
+                        result["update_available"] = new_t > cur_t
+                    except ValueError:
+                        result["update_available"] = ver != __version__
+        except Exception:
+            pass
+        _release_cache["ts"] = now
+        _release_cache["data"] = result
+        return jsonify(result)
+
     @app.route('/api/desktop/download', methods=['GET'])
     def download_desktop_bundle():
         from flask import request as flask_request

@@ -16,6 +16,7 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import ProtectedRoute from './components/ProtectedRoute';
+import DesktopUpdateBanner from './components/DesktopUpdateBanner';
 import { DemoProvider } from './components/ContactDemoModal';
 
 function ScrollToTop() {
@@ -27,7 +28,7 @@ function ScrollToTop() {
 }
 
 function ApplicationLayout() {
-  return <ProtectedRoute><div className="min-h-screen bg-slate-50 flex flex-col font-sans w-full"><Navbar /><main className="flex-1 w-full"><Outlet /></main><footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 w-full"><div className="w-full px-4">&copy; {new Date().getFullYear()} PBI QA Suite. Built for automated report validation.</div></footer></div></ProtectedRoute>;
+  return <ProtectedRoute><div className="min-h-screen bg-slate-50 flex flex-col font-sans w-full"><Navbar /><DesktopUpdateBanner /><main className="flex-1 w-full"><Outlet /></main><footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 w-full"><div className="w-full px-4">&copy; {new Date().getFullYear()} PBI QA Suite. Built for automated report validation.</div></footer></div></ProtectedRoute>;
 }
 
 export default function App() {
