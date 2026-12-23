@@ -9,7 +9,6 @@
 build
 dist
 docs
-frontend
 packaging
 scripts
 test_samples
