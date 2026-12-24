@@ -24,7 +24,7 @@ export default function DemoLogin() {
           await signInAsDemoAuto();
         }
         if (active) {
-          navigate('/landing', { replace: true });
+          navigate('/', { replace: true });
         }
       } catch (err) {
         if (active) {
