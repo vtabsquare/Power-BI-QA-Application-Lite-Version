@@ -125,6 +125,19 @@ export function AuthProvider({ children }) {
     return demoSession;
   };
 
+  const signInAsDemoAuto = async () => {
+    const { data } = await axios.get('/api/auth/demo-session');
+    const demoSession = {
+      access_token: data.access_token,
+      user: data.user,
+    };
+    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(demoSession));
+    axios.defaults.headers.common.Authorization = `Bearer ${demoSession.access_token}`;
+    setNotice('');
+    setSession(demoSession);
+    return demoSession;
+  };
+
   const value = useMemo(() => ({
     session,
     user: session?.user ?? null,
@@ -132,6 +145,7 @@ export function AuthProvider({ children }) {
     notice,
     isSupabaseConfigured,
     signInAsDemo,
+    signInAsDemoAuto,
     signOut: () => {
       localStorage.removeItem(DEMO_STORAGE_KEY);
       if (session?.user?.is_demo) {

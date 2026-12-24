@@ -16,6 +16,23 @@ from backend.models.job import DemoIpUsage
 demo_auth_bp = Blueprint("demo_auth", __name__, url_prefix="/api/auth")
 
 
+@demo_auth_bp.route("/demo-session", methods=["GET"])
+def demo_session():
+    """Issue a web-only demo session token automatically without a login form."""
+    if Config.DESKTOP_MODE:
+        return jsonify({"error": "Demo login is only available in the web version."}), 404
+
+    token = create_demo_token()
+    return jsonify({
+        "access_token": token,
+        "user": {
+            "id": DEMO_USER_ID,
+            "email": DEMO_EMAIL,
+            "is_demo": True,
+        },
+    })
+
+
 @demo_auth_bp.route("/demo-login", methods=["POST"])
 def demo_login():
     """Authenticate the dedicated web-only demo user."""
