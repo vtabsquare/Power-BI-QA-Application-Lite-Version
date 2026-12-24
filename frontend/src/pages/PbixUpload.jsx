@@ -10,6 +10,7 @@ import { getDesktopApi } from '../lib/desktop.js';
 import { useEdition } from '../lib/edition.jsx';
 import DesktopDownloadButton from '../components/DesktopDownload';
 import { useDemo } from '../components/ContactDemoModal';
+import DemoGuidedTour from '../components/DemoGuidedTour';
 
 export default function PbixUpload() {
   const { isDemo, demoUploadUsed, refreshDemoStatus, openContactDemo } = useDemo();
@@ -412,6 +413,7 @@ export default function PbixUpload() {
                     <p className="mt-1.5 text-sm text-slate-500">Drag and drop your .pbix file here, or click to browse</p>
                     <button
                       type="button"
+                      data-tour="select-pbix"
                       onClick={(e) => { e.stopPropagation(); openPicker(); }}
                       className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-8 py-3 text-sm font-bold text-white shadow-[0_10px_25px_-5px_rgba(124,58,237,0.45)] transition-all hover:scale-[1.03] hover:shadow-[0_14px_30px_-5px_rgba(124,58,237,0.6)] active:scale-[0.98] cursor-pointer"
                     >
@@ -610,6 +612,7 @@ export default function PbixUpload() {
                 {uploading ? 'Cancel Upload' : 'Clear Selection'}
               </button>
               <button
+                data-tour="run-qa-suite"
                 onClick={handleUpload}
                 disabled={!selected || uploading}
                 className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 px-7 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-all hover:shadow-indigo-500/40 hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer"
@@ -651,6 +654,7 @@ export default function PbixUpload() {
           </aside>
         </div>
       </div>
+      <DemoGuidedTour page="upload" />
     </div>
   );
 }

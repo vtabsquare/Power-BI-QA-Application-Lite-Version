@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useEdition } from '../lib/edition.jsx';
 import DesktopDownloadButton from '../components/DesktopDownload';
+import DemoGuidedTour from '../components/DemoGuidedTour';
 import { 
   ArrowRight, ShieldCheck, CheckCircle2, Zap, FileUp, 
   Layers, BarChart3, Database, FileText, CheckCheck, PlayCircle, Sparkles,
@@ -63,6 +64,7 @@ export default function Home() {
               {/* Prominent Enter Button */}
               <div className="pt-2 flex flex-wrap items-center gap-3.5">
                 <button
+                  data-tour="enter-qa-suite"
                   onClick={() => navigate('/landing')}
                   className="px-7 py-3.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-600 hover:from-indigo-400 hover:via-violet-500 hover:to-purple-500 text-white font-bold text-sm sm:text-base rounded-xl shadow-[0_0_28px_rgba(124,58,237,0.45)] hover:shadow-[0_0_40px_rgba(124,58,237,0.7)] hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center gap-2.5 group cursor-pointer"
                 >
@@ -475,6 +477,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+      <DemoGuidedTour page="home" />
     </div>
   );
 }

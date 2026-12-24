@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import SheetAnalysis from '../components/SheetAnalysis.jsx';
 import { useDemo } from '../components/ContactDemoModal';
+import DemoGuidedTour from '../components/DemoGuidedTour';
 import { downloadProtectedFile, qaReportFilename } from '../lib/downloads';
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer 
@@ -2270,62 +2271,90 @@ export default function ReportView() {
 
         {/* Sidebar Nav Items */}
         <nav className="flex-1 py-3 space-y-0.5 px-2">
-          {sidebarItems.map(item => {
-            if (item.type === 'header') {
+          {(() => {
+            const tourMap = {
+              overview: 'report-overview',
+              power_query: 'report-power-query',
+              data_model: 'report-data-model',
+              not_used: 'report-not-used',
+              visual_regression: 'report-visual-regression',
+              dax_performance: 'report-dax-performance',
+              mobile_layout: 'report-mobile-layout',
+            };
+            const sheetGroup = sidebarItems.filter((i) => i.key === 'header_sheets' || i.isPageItem);
+            const beforeSheets = sidebarItems.filter((i) => !i.isPageItem && i.key !== 'header_sheets' && sidebarItems.indexOf(i) < (sidebarItems.findIndex((x) => x.key === 'header_sheets') === -1 ? sidebarItems.length : sidebarItems.findIndex((x) => x.key === 'header_sheets')));
+            const afterSheets = sidebarItems.filter((i) => !i.isPageItem && i.key !== 'header_sheets' && !beforeSheets.includes(i));
+
+            const renderItem = (item) => {
+              if (item.type === 'header') {
+                return (
+                  <React.Fragment key={item.key}>
+                    {item.isSeparator && <div className="border-t border-slate-200/90 my-2 mx-1" />}
+                    {!sidebarCollapsed && (
+                      <div className="pt-2.5 pb-1 px-2.5 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <span className="flex items-center gap-1.5">
+                          {item.icon}
+                          {item.label}
+                        </span>
+                        {item.count !== undefined && item.count !== null && (
+                          <span className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded-full text-[9px] font-bold border border-indigo-100">
+                            {item.count}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              }
+
+              const isActive = sidebarActive === item.key;
               return (
                 <React.Fragment key={item.key}>
-                  {item.isSeparator && <div className="border-t border-slate-200/90 my-2 mx-1" />}
-                  {!sidebarCollapsed && (
-                    <div className="pt-2.5 pb-1 px-2.5 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                      <span className="flex items-center gap-1.5">
-                        {item.icon}
-                        {item.label}
+                  {item.isSeparator && <div className="border-t border-slate-200 my-2 mx-1" />}
+                  <button
+                    data-tour={tourMap[item.key]}
+                    onClick={() => handleSidebarNav(item.key)}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer ${
+                      isActive
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    } ${item.isPageItem && !sidebarCollapsed ? 'pl-3.5' : ''}`}
+                  >
+                    <span className={isActive ? 'text-white' : 'text-slate-400'}>{item.icon}</span>
+                    {!sidebarCollapsed && (
+                      <span className="flex-1 truncate">{item.label}</span>
+                    )}
+                    {!sidebarCollapsed && item.count !== null && item.count !== undefined && (
+                      <span title={item.countTitle} className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${
+                        isActive ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-600'
+                      }`}>
+                        {item.count}
                       </span>
-                      {item.count !== undefined && item.count !== null && (
-                        <span className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded-full text-[9px] font-bold border border-indigo-100">
-                          {item.count}
-                        </span>
-                      )}
-                    </div>
-                  )}
+                    )}
+                    {!sidebarCollapsed && item.hasFail && (
+                      <span className="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" />
+                    )}
+                    {!sidebarCollapsed && !item.hasFail && item.hasWarn && (
+                      <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
+                    )}
+                  </button>
                 </React.Fragment>
               );
-            }
+            };
 
-            const isActive = sidebarActive === item.key;
             return (
-              <React.Fragment key={item.key}>
-                {item.isSeparator && <div className="border-t border-slate-200 my-2 mx-1" />}
-                <button
-                  onClick={() => handleSidebarNav(item.key)}
-                  title={sidebarCollapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left cursor-pointer ${
-                    isActive
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  } ${item.isPageItem && !sidebarCollapsed ? 'pl-3.5' : ''}`}
-                >
-                  <span className={isActive ? 'text-white' : 'text-slate-400'}>{item.icon}</span>
-                  {!sidebarCollapsed && (
-                    <span className="flex-1 truncate">{item.label}</span>
-                  )}
-                  {!sidebarCollapsed && item.count !== null && item.count !== undefined && (
-                    <span title={item.countTitle} className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-                      isActive ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-600'
-                    }`}>
-                      {item.count}
-                    </span>
-                  )}
-                  {!sidebarCollapsed && item.hasFail && (
-                    <span className="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" />
-                  )}
-                  {!sidebarCollapsed && !item.hasFail && item.hasWarn && (
-                    <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
-                  )}
-                </button>
-              </React.Fragment>
+              <>
+                {beforeSheets.map(renderItem)}
+                {sheetGroup.length > 0 && (
+                  <div data-tour="report-sheets" className="space-y-0.5">
+                    {sheetGroup.map(renderItem)}
+                  </div>
+                )}
+                {afterSheets.map(renderItem)}
+              </>
             );
-          })}
+          })()}
         </nav>
 
         {/* Sidebar Footer */}
@@ -2359,24 +2388,26 @@ export default function ReportView() {
           </div>
 
           <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 lg:shrink-0">
-            <button
-              onClick={() => runDownload('excel', `/api/reports/${jobId}/excel`, qaReportFilename(report.source || report.target || report.metadata?.target, jobId, 'xlsx'))}
-              disabled={downloading !== null}
-              title={isDemo ? 'Locked in Demo version' : 'Download Excel Report'}
-              className={`premium-card px-4 py-2.5 text-sm font-bold flex items-center gap-2 disabled:opacity-60 ${isDemo ? 'text-slate-500 border-amber-200 bg-amber-50/40' : 'text-slate-800'}`}
-            >
-              {downloading === 'excel' ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : isDemo ? <Lock className="h-4 w-4 text-amber-600" /> : <FileSpreadsheet className="h-5 w-5 text-emerald-600" />}
-              Excel Report
-            </button>
-            <button
-              onClick={() => runDownload('pdf', `/api/reports/${jobId}/pdf`, qaReportFilename(report.source || report.target || report.metadata?.target, jobId, 'pdf'))}
-              disabled={downloading !== null}
-              title={isDemo ? 'Locked in Demo version' : 'Download PDF Report'}
-              className={`premium-card px-4 py-2.5 text-sm font-bold flex items-center gap-2 disabled:opacity-60 ${isDemo ? 'text-slate-500 border-amber-200 bg-amber-50/40' : 'text-slate-800'}`}
-            >
-              {downloading === 'pdf' ? <Loader2 className="h-5 w-5 animate-spin text-rose-600" /> : isDemo ? <Lock className="h-4 w-4 text-amber-600" /> : <FileText className="h-5 w-5 text-rose-600" />}
-              PDF Report
-            </button>
+            <div data-tour="report-exports" className="flex items-center gap-3">
+              <button
+                onClick={() => runDownload('excel', `/api/reports/${jobId}/excel`, qaReportFilename(report.source || report.target || report.metadata?.target, jobId, 'xlsx'))}
+                disabled={downloading !== null}
+                title={isDemo ? 'Locked in Demo version' : 'Download Excel Report'}
+                className={`premium-card px-4 py-2.5 text-sm font-bold flex items-center gap-2 disabled:opacity-60 ${isDemo ? 'text-slate-500 border-amber-200 bg-amber-50/40' : 'text-slate-800'}`}
+              >
+                {downloading === 'excel' ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : isDemo ? <Lock className="h-4 w-4 text-amber-600" /> : <FileSpreadsheet className="h-5 w-5 text-emerald-600" />}
+                Excel Report
+              </button>
+              <button
+                onClick={() => runDownload('pdf', `/api/reports/${jobId}/pdf`, qaReportFilename(report.source || report.target || report.metadata?.target, jobId, 'pdf'))}
+                disabled={downloading !== null}
+                title={isDemo ? 'Locked in Demo version' : 'Download PDF Report'}
+                className={`premium-card px-4 py-2.5 text-sm font-bold flex items-center gap-2 disabled:opacity-60 ${isDemo ? 'text-slate-500 border-amber-200 bg-amber-50/40' : 'text-slate-800'}`}
+              >
+                {downloading === 'pdf' ? <Loader2 className="h-5 w-5 animate-spin text-rose-600" /> : isDemo ? <Lock className="h-4 w-4 text-amber-600" /> : <FileText className="h-5 w-5 text-rose-600" />}
+                PDF Report
+              </button>
+            </div>
             <button
               onClick={() => navigate(method === 'service' ? '/test-service' : '/upload-pbix')}
               title="Start a new analysis. Choose the .pbix file again to re-run the checks."
@@ -2407,6 +2438,7 @@ export default function ReportView() {
           {renderMainContent()}
         </div>
       </div>
+      <DemoGuidedTour page="report" ready={!loading && Boolean(report)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Globe, Home, MonitorCheck, History, Layers, LogOut } from 'lucide-react
 import { useAuth } from '../contexts/AuthContext';
 import { openExternal, useEdition } from '../lib/edition.jsx';
 import { useDemo } from './ContactDemoModal';
+import { DemoTourButton } from './DemoGuidedTour';
 import DesktopDownloadButton from './DesktopDownload';
 
 export function LogoMark({ size = 'md' }) {
@@ -91,9 +92,12 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3 shrink-0">
             {isDemo && (
-              <span className="rounded-full border border-amber-300/50 bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200 whitespace-nowrap">
-                Demo
-              </span>
+              <>
+                <DemoTourButton />
+                <span className="rounded-full border border-amber-300/50 bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200 whitespace-nowrap">
+                  Demo
+                </span>
+              </>
             )}
             <span className="hidden xl:inline rounded-full border border-cyan-300/40 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-200 whitespace-nowrap">
               {isDesktop ? 'Desktop Heavy' : 'Lite'}
