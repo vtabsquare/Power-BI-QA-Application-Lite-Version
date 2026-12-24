@@ -182,15 +182,29 @@ export default function DemoGuidedTour({ page, ready = true }) {
     if (!open || !currentStep) return undefined;
     const el = document.querySelector(currentStep.selector);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      el.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
     }
-    const t = setTimeout(measure, 220);
-    window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, true);
+    measure();
+    const t1 = setTimeout(measure, 100);
+    const t2 = setTimeout(measure, 350);
+    const t3 = setTimeout(measure, 700);
+    let rafId = null;
+    const scheduleMeasure = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        measure();
+      });
+    };
+    window.addEventListener('resize', scheduleMeasure);
+    window.addEventListener('scroll', scheduleMeasure, true);
     return () => {
-      clearTimeout(t);
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure, true);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('scroll', scheduleMeasure, true);
     };
   }, [open, currentStep, measure]);
 
