@@ -107,8 +107,8 @@ class Config:
     DESKTOP_DOWNLOAD_URL = _public_url("DESKTOP_DOWNLOAD_URL")
     WEB_APP_URL = _public_url("WEB_APP_URL")
 
-    # Temporary testing flag for Demo mode: allow multiple PBIX uploads per IP
-    DEMO_ALLOW_MULTIPLE_UPLOADS = os.getenv("DEMO_ALLOW_MULTIPLE_UPLOADS", "true").lower() in ("1", "true", "yes")
+    # Demo mode: enforce 1 PBIX upload per IP by default (set to "true" only for testing)
+    DEMO_ALLOW_MULTIPLE_UPLOADS = os.getenv("DEMO_ALLOW_MULTIPLE_UPLOADS", "false").lower() in ("1", "true", "yes")
     DEMO_ONLY = (not DESKTOP_MODE) and os.getenv("DEMO_ONLY", "false").lower() in ("1", "true", "yes")
 
     # Refuse API calls instead of running without sign-in when Supabase is not configured.
