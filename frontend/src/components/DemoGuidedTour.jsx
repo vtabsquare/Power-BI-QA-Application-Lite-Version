@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Compass, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Compass, Sparkles, X } from 'lucide-react';
 import { useDemo } from './ContactDemoModal';
 
 const TOUR_STEPS = {
@@ -118,6 +118,7 @@ export default function DemoGuidedTour({ page, ready = true }) {
   const [open, setOpen] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState(null);
+  const [scrollHint, setScrollHint] = useState(null); // 'up' | 'down' | null
 
   const storageKey = `pbi_qa_demo_tour_done_${page}`;
 
@@ -165,6 +166,8 @@ export default function DemoGuidedTour({ page, ready = true }) {
       return;
     }
     const r = el.getBoundingClientRect();
+    const hint = r.bottom > window.innerHeight - 10 ? 'down' : r.top < 10 ? 'up' : null;
+    setScrollHint(hint);
     setRect({
       top: r.top,
       left: r.left,
@@ -200,21 +203,30 @@ export default function DemoGuidedTour({ page, ready = true }) {
 
   const tooltipPos = computeTooltipPosition(rect);
   const pad = 6;
+  const spotTop = Math.max(0, rect.top - pad);
+  const spotLeft = Math.max(0, rect.left - pad);
+  const spotWidth = rect.width + pad * 2;
+  const spotHeight = rect.height + pad * 2;
+  const spotRight = spotLeft + spotWidth;
+  const spotBottom = spotTop + spotHeight;
 
   return createPortal(
-    <div className="fixed inset-0 z-[70]" aria-live="polite">
-      {/* Clickable backdrop */}
-      <div className="fixed inset-0" onClick={finish} />
+    <div className="pointer-events-none fixed inset-0 z-[70]" aria-live="polite">
+      {/* 4 backdrop panels leaving the spotlight cutout OPEN for single-click pass-through */}
+      <div className="pointer-events-auto fixed left-0 right-0 top-0 bg-slate-950/55" style={{ height: spotTop }} onClick={finish} />
+      <div className="pointer-events-auto fixed left-0 right-0 bottom-0 bg-slate-950/55" style={{ top: spotBottom }} onClick={finish} />
+      <div className="pointer-events-auto fixed left-0 bg-slate-950/55" style={{ top: spotTop, width: spotLeft, height: spotHeight }} onClick={finish} />
+      <div className="pointer-events-auto fixed right-0 bg-slate-950/55" style={{ top: spotTop, left: spotRight, height: spotHeight }} onClick={finish} />
 
-      {/* Spotlight highlight box */}
+      {/* Spotlight highlight ring (pointer-events-none so clicks hit the real button directly) */}
       <div
         className="pointer-events-none fixed rounded-2xl border-2 border-indigo-400 transition-all duration-200"
         style={{
-          top: Math.max(4, rect.top - pad),
-          left: Math.max(4, rect.left - pad),
-          width: rect.width + pad * 2,
-          height: rect.height + pad * 2,
-          boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.58), 0 0 24px rgba(129, 140, 248, 0.65)',
+          top: spotTop,
+          left: spotLeft,
+          width: spotWidth,
+          height: spotHeight,
+          boxShadow: '0 0 24px rgba(129, 140, 248, 0.75)',
         }}
       />
 
@@ -224,7 +236,7 @@ export default function DemoGuidedTour({ page, ready = true }) {
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         style={{ top: tooltipPos.top, left: tooltipPos.left, width: tooltipPos.width }}
-        className="fixed z-[71] rounded-2xl bg-white p-5 shadow-2xl border border-indigo-100 transition-all duration-200"
+        className="pointer-events-auto fixed z-[71] rounded-2xl bg-white p-5 shadow-2xl border border-indigo-100 transition-all duration-200"
       >
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
@@ -243,6 +255,12 @@ export default function DemoGuidedTour({ page, ready = true }) {
 
         <h3 className="text-base font-extrabold text-slate-900">{currentStep.title}</h3>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{currentStep.description}</p>
+        {scrollHint && (
+          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-700">
+            {scrollHint === 'down' ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
+            <span>{scrollHint === 'down' ? 'Scroll down to view' : 'Scroll up to view'}</span>
+          </div>
+        )}
 
         <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
           <button
