@@ -144,7 +144,6 @@ export default function DemoGuidedTour({ page, ready = true }) {
 
   useEffect(() => {
     if (!isDemo || !ready) return;
-    if (localStorage.getItem(storageKey) === '1') return;
     const timer = setTimeout(() => {
       const available = (TOUR_STEPS[page] || []).filter((s) => document.querySelector(s.selector));
       if (available.length > 0) {
@@ -153,7 +152,7 @@ export default function DemoGuidedTour({ page, ready = true }) {
       }
     }, 450);
     return () => clearTimeout(timer);
-  }, [isDemo, ready, page, storageKey]);
+  }, [isDemo, ready, page]);
 
   useEffect(() => {
     if (!isDemo) return undefined;
@@ -227,7 +226,6 @@ export default function DemoGuidedTour({ page, ready = true }) {
   if (!isDemo || !open || !currentStep || !rect) return null;
 
   const finish = () => {
-    localStorage.setItem(storageKey, '1');
     setOpen(false);
   };
 
