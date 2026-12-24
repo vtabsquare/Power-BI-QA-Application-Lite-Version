@@ -119,13 +119,28 @@ export default function DemoGuidedTour({ page, ready = true }) {
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState(null);
   const [scrollHint, setScrollHint] = useState(null); // 'up' | 'down' | null
+  const [domTick, setDomTick] = useState(0);
 
   const storageKey = `pbi_qa_demo_tour_done_${page}`;
+
+  useEffect(() => {
+    if (!open || !isDemo) return undefined;
+    const observer = new MutationObserver(() => setDomTick((t) => t + 1));
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [open, isDemo]);
 
   const steps = useMemo(() => {
     if (!isDemo || !ready) return [];
     return (TOUR_STEPS[page] || []).filter((s) => document.querySelector(s.selector));
-  }, [isDemo, ready, page, open]);
+  }, [isDemo, ready, page, open, domTick]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (steps.length > 0 && stepIdx >= steps.length) {
+      setStepIdx(steps.length - 1);
+    }
+  }, [open, steps.length, stepIdx]);
 
   useEffect(() => {
     if (!isDemo || !ready) return;
@@ -153,7 +168,8 @@ export default function DemoGuidedTour({ page, ready = true }) {
     return () => window.removeEventListener('pbi-qa-start-tour', onReplay);
   }, [isDemo, page]);
 
-  const currentStep = steps[stepIdx] || null;
+  const safeIdx = steps.length > 0 ? Math.min(stepIdx, steps.length - 1) : 0;
+  const currentStep = steps[safeIdx] || null;
 
   const measure = useCallback(() => {
     if (!open || !currentStep) {
