@@ -120,7 +120,6 @@ export default function ReportView() {
 
         if (pages.length > 0) {
           setSelectedPage(pages[0].page_name);
-          setSidebarActive(pages[0].page_name);
         }
 
       } catch (err) {
